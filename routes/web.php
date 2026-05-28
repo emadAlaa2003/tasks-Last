@@ -4,6 +4,7 @@ use Faker\Factory;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\TaskController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -28,34 +29,14 @@ Route::post('/about', function() {
 
     return view('about', compact('name', 'departments'));
 });
-Route::get('tasks', function () {
-    $tasks = DB::table('tasks')->get();
+Route::get('tasks', [TaskController::class, 'index']);
 
-    return view('tasks', compact('tasks'));
-});
-Route::post('create', function () {
-    $task_name = $_POST['name'];
+Route::post('create', [TaskController::class, 'create']);
 
-    DB::table('tasks')->insert(['name' => $task_name]);
+Route::post('delete/{id}', [TaskController::class, 'destroy']);
 
-    return redirect()->back();
-});
-Route::post('delete/{id}', function($id) {
-    DB::table('tasks')->where('id', $id)->delete();
-
-    return redirect()->back();
-});
-Route::post('edit/{id}', function($id) {
-    $task = DB::table('tasks')->where('id', $id)->first();
-    $tasks = DB::table('tasks')->get();
-
-    return view('tasks', compact('task', 'tasks'));
-});
-Route::post('update', function(){
-
-
-    $id = $_POST['id'];
-
-    DB::table('tasks')->where('id','=', $id)->update(['name' => $_POST['name']]);
-  return redirect(to:'tasks');
+Route::post('edit/{id}', [TaskController::class, 'edit']);
+Route::post('update', [TaskController::class, 'update']);
+Route::get('app', function () {
+    return view('layouts.app');
 });
