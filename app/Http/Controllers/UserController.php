@@ -4,59 +4,68 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = DB::table('users')->get();
+        // $users = DB::table('users')->get();
+
+        $users = User::all();
 
         return view('users', compact('users'));
     }
-    public function create()
+    public function create(Request $request)
     {
-        $name = $_POST['name'];
-        $email = $_POST['email'];
-        $password = $_POST['password'];
-
-        DB::table('users')->insert([
-            'name' => $name,
-            'email' => $email,
-            'password' => bcrypt($password)
+        $validated = $request->validate([
+            'name'     => 'required|max:255',
+            'email'    => 'required|email|unique:users',
+            'password' => 'required|min:6',
         ]);
+
+        $user = new User();
+        $user->name     = $request->name;
+        $user->email    = $request->email;
+        $user->password = bcrypt($request->password);
+        $user->save();
 
         return redirect()->back();
     }
-    // دالة لجلب بيانات المستخدم وعرضها في الفورم
-    public function edit($id) {
-        $user = DB::table('users')->where('id', $id)->first();
-        $users = DB::table('users')->get();
+
+    public function edit($id)
+    {
+        $user = User::find($id);
+        $users = User::all();
 
         return view('users', compact('user', 'users'));
     }
 
-public function update() {
-        $id = $_POST['id'];
-        $name = $_POST['name'];
-        $email = $_POST['email'];
-        $password = $_POST['password'];
+public function update(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|max:255',
+            'email'    => 'required|email|unique:users,email,' . $request->id,
+            'password' => 'nullable|min:6',
+        ]);
 
-        $updateData = [
-            'name' => $name,
-            'email' => $email,
-        ];
+        $user = User::find($request->id);
 
-        if (!empty($password)) {
-            $updateData['password'] = bcrypt($password);
+        $user->name  = $request->name;
+        $user->email = $request->email;
+
+        if (!empty($request->password)) {
+            $user->password = bcrypt($request->password);
         }
 
-        DB::table('users')->where('id', $id)->update($updateData);
+        $user->save();
 
         return redirect('users');
     }
-    public function destroy($id) {
-    DB::table('users')->where('id', $id)->delete();
+    public function destroy($id)
+    {
+        User::destroy($id);
 
-    return redirect()->back();
-}
+        return redirect()->back();
+    }
 }

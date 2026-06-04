@@ -88,3 +88,14 @@
     </div>
 </div>
 @endsection
+@error('name')
+    <div class="text-danger mt-1">{{ $message }}</div>
+@enderror
+
+@error('email')
+    <div class="text-danger mt-1">{{ $message }}</div>
+@enderror
+
+@error('password')
+    <div class="text-danger mt-1">{{ $message }}</div>
+@enderror
